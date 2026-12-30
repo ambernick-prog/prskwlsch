@@ -1,116 +1,206 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="no-referrer" />
   <title>윌링 구인 스케줄러</title>
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --text: #111827;
+      --text: #1f2937;
       --muted: #6b7280;
-      --border: #e5e7eb;
+      --border: #d1d5db;
       --row-alt: #f9fafb;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --closed-bg: #fee2e2;
-      --closed-text: #b91c1c;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
       --disabled-bg: #e5e7eb;
       --disabled-text: #9ca3af;
-      --cnt-2: #dbeafe;
-      --cnt-3: #bfdbfe;
-      --cnt-4: #93c5fd;
+      --external-bg: #dcfce7;
+      --external-text: #166534;
+      --closed-bg: #fee2e2;
+      --closed-text: #991b1b;
+      --cnt-2: #e0f2fe;
+      --cnt-3: #bae6fd;
+      --cnt-4: #7dd3fc;
+      --banner-bg: #1e293b;
+      --banner-text: #f8fafc;
+      --warn-bg: #fef08a;
+      --warn-text: #854d0e;
+      --urgent-bg: #fecaca;
+      --urgent-text: #991b1b;
     }
 
-    body.night-mode {
+    [data-theme="dark"] {
       --bg: #0f172a;
       --card: #1e293b;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: #334155;
-      --row-alt: #172033;
-      --accent: #60a5fa;
-      --accent-soft: #1d3557;
-      --closed-bg: #4c1d24;
-      --closed-text: #fecaca;
-      --disabled-bg: #273244;
+      --row-alt: #0f172a;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --disabled-bg: #334155;
       --disabled-text: #64748b;
+      --external-bg: #14532d;
+      --external-text: #bbf7d0;
+      --closed-bg: #7f1d1d;
+      --closed-text: #fecaca;
       --cnt-2: #1e3a5f;
       --cnt-3: #1d4ed8;
       --cnt-4: #2563eb;
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 16px;
+      padding: 0 0 40px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      font-size: 14px;
+      line-height: 1.45;
     }
 
-    .wrap { max-width: 920px; margin: 0 auto; }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* 상단 고정 카운트다운 배너 */
+    .countdown-banner {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--banner-bg);
+      color: var(--banner-text);
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .countdown-banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .countdown-banner.urgent {
+      background: var(--urgent-bg);
+      color: var(--urgent-text);
+    }
+    .countdown-main {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    .countdown-sub {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+    .countdown-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 탭 네비게이션 */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
-    .header-top {
+    .toolbar, .quick-bar, .row-inline {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-    }
-
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
-
-    .toolbar, .quick-bar {
-      display: flex;
-      flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: inline-flex;
       align-items: center;
-      margin-top: 12px;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
     }
 
-    .quick-bar {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    button, input, select {
-      font: inherit;
-      color: var(--text);
-      background: var(--card);
+    input[type="text"], input[type="date"], select, textarea {
+      padding: 6px 8px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 11px;
-      font-size: 0.9rem;
-    }
-
-    button { cursor: pointer; font-weight: 600; }
-    button.active-mode { outline: 2px solid var(--accent); background: var(--accent-soft); }
-    button.danger { color: var(--closed-text); background: var(--closed-bg); border-color: transparent; }
-
-    .btn-collapse {
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      background: var(--row-alt);
-      color: var(--muted);
-    }
-    .btn-collapse:hover {
+      border-radius: 8px;
+      background: var(--card);
       color: var(--text);
-      border-color: var(--accent);
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    button {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button.active-mode {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+    button.btn-collapse {
+      padding: 5px 9px;
+      font-size: 0.78rem;
     }
 
     .day-header {
@@ -118,241 +208,502 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
       font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 10px;
     }
-
-    .card.is-collapsed .day-header {
-      margin-bottom: 0;
-    }
-
-    .card-body.collapsed {
-      display: none;
-    }
-
+    .card.is-collapsed .day-header { margin-bottom: 0; }
+    .card-body.collapsed { display: none; }
     .day-actions {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      align-items: center;
     }
 
+    /* 스케줄표 */
+    .table-wrap { width: 100%; }
     table {
       width: 100%;
-      table-layout: fixed;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      table-layout: fixed;
     }
-
     th, td {
       border: 1px solid var(--border);
       padding: 4px 3px;
       text-align: center;
+      font-size: 0.78rem;
       vertical-align: middle;
       overflow: hidden;
     }
+    th {
+      background: var(--row-alt);
+      font-weight: 700;
+      padding: 6px 2px;
+    }
 
-    th { background: var(--row-alt); font-weight: 700; }
-
-    .col-time { width: 12%; }
-    .col-skip { width: 9%; }
-    .col-cnt  { width: 11%; }
-    .col-slot { width: 13.6%; }
+    .col-time { width: 13%; font-weight: 700; }
+    .col-chk  { width: 6.5%; }
+    .col-cnt  { width: 9%; font-weight: 700; }
+    .col-slot { width: 13%; }
 
     tr.disabled-row td { background: var(--disabled-bg) !important; color: var(--disabled-text); }
+    tr.external-row td { background: var(--external-bg) !important; color: var(--external-text); font-weight: 600; }
     tr.closed-row td.col-time, tr.closed-row td.col-cnt { background: var(--closed-bg); color: var(--closed-text); font-weight: 700; }
     tr.cnt-2 td.col-cnt { background: var(--cnt-2); }
     tr.cnt-3 td.col-cnt { background: var(--cnt-3); }
     tr.cnt-4 td.col-cnt { background: var(--cnt-4); }
 
+    tr.current-row {
+      outline: 2.5px solid #2563eb;
+      outline-offset: -2px;
+      position: relative;
+      z-index: 2;
+    }
+    tr.next-row {
+      outline: 2px dashed #f59e0b;
+      outline-offset: -2px;
+      position: relative;
+      z-index: 1;
+    }
+    tr.past-row { opacity: 0.45; }
+    tr.past-row.no-dim-past { opacity: 1; }
+    tr.past-row.hidden-past { display: none; }
+
+    td.col-slot { position: relative; }
+    .ext-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      pointer-events: none;
+      box-shadow: 0 0 0 1px #ffffff;
+    }
+
     .slot-input {
       width: 100%;
-      border: none;
-      border-radius: 6px;
-      padding: 5px 4px;
+      min-width: 0;
+      padding: 4px 3px;
+      font-size: 0.76rem;
       text-align: center;
-      font-size: 0.78rem;
+      color: var(--text);
+      border: 1px solid transparent;
       background: transparent;
-      color: inherit;
+      border-radius: 6px;
+    }
+    .slot-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--card);
+      color: var(--text);
     }
 
-    .slot-input.slot-mine {
-      background: #ffffff;
-      color: #0f172a;
-      font-weight: 600;
+    .phrase-list, .mention-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-
-    .slot-input.has-color { color: #0f172a; font-weight: 600; }
-    .slot-input:focus { outline: 2px solid var(--accent); }
-
-    .mention-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
-
-    .mention-item {
+    .phrase-item, .mention-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--row-alt);
     }
+    .phrase-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .phrase-add-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .phrase-add-bar input {
+      flex: 1;
+      min-width: 0;
+    }
+    .mention-item.past-mention { opacity: 0.45; }
+    .mention-item.past-mention.no-dim-past { opacity: 1; }
+    .mention-item.past-mention.hidden-past { display: none; }
+    .mention-item.current-mention {
+      outline: 2.5px solid #2563eb;
+      outline-offset: -2px;
+    }
+    .mention-item.next-copy-mention {
+      outline: 2px dashed #f59e0b;
+      outline-offset: -2px;
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .copy-badge {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f59e0b;
+      color: #111827;
+      vertical-align: middle;
+    }
+    .copy-badge.current {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .mention-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .mention-btns button {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+    }
+    .btn-ext-copy {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: transparent;
+    }
+    .btn-int-copy {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: transparent;
+    }
 
-    .mention-text { word-break: break-all; }
-    .notice { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .phrase-text, .mention-text { word-break: break-all; }
+    .notice { font-size: 0.76rem; color: var(--muted); margin-top: 8px; margin-bottom: 0; }
+    .notice-inline { margin: 0; }
+    .notice-phrase { margin-top: 0; margin-bottom: 8px; }
+    .notice-legend { margin-top: -4px; margin-bottom: 12px; }
+    .legend-current { color: #2563eb; font-weight: 700; }
+    .legend-target { color: #d97706; font-weight: 700; }
+    .input-nick { width: 120px; }
+    .input-quick { width: 145px; }
+    .input-makpan { width: 90px; }
+    .input-skillup { width: 72px; }
+    .input-time { width: 60px; }
+    .input-room { width: 85px; }
+    .mention-room-bar { margin-bottom: 8px; }
+    .badge-label { font-weight: 700; }
+    .phrase-text-pre { white-space: pre-line; }
+    .hidden { display: none; }
 
-    .toast {
+    #toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       background: #111827;
       color: #fff;
-      padding: 9px 14px;
+      padding: 10px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 999;
+      z-index: 100;
     }
+    #toast.show { opacity: 0.95; }
 
-    .toast.show { opacity: 1; }
+    @media (max-width: 640px) {
+      .container { padding: 8px; }
+      th, td { font-size: 0.7rem; padding: 3px 1px; }
+      .slot-input { font-size: 0.68rem !important; padding: 3px 1px !important; }
+      .col-time { width: 14%; }
+      .col-chk { width: 7%; }
+      .col-cnt { width: 9%; }
+      .col-slot { width: 12.6%; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="header-top">
-        <div>
-          <h1>윌링 구인 스케줄러</h1>
-          <p class="sub">내 브라우저에만 저장 · 일차별 언급표 복사 · 동일 닉네임 색상</p>
-        </div>
-        <button id="themeToggleBtn" type="button" onclick="toggleTheme()">🌙 나이트 모드</button>
+  <div class="container">
+    <div id="countdownBanner" class="countdown-banner" aria-live="polite">
+      <div>
+        <div id="countdownMain" class="countdown-main">다음 타임 계산 중...</div>
+        <div id="countdownSub" class="countdown-sub">현재 시각 기준 다음 슬롯 및 진행 중 타임 확인</div>
       </div>
-
-      <div class="toolbar">
-        <button id="mode48Btn" type="button" onclick="setMode(48)">48시간 양식</button>
-        <button id="mode72Btn" type="button" onclick="setMode(72)">72시간 양식</button>
-        <label>
-          1일차:
-          <input id="startDateInput" type="date" value="2027-04-18" onchange="onStartDateChange(this.value)" />
-        </label>
-        <label>
-          내 닉네임:
-          <input id="myNickInput" type="text" maxlength="20" placeholder="본인 닉네임" onchange="onMyNickChange(this.value)" />
-        </label>
-        <button class="danger" type="button" onclick="resetAll()">초기화</button>
+      <div class="countdown-actions">
+        <div id="countdownBadge" class="badge-label">대기 중</div>
+        <button id="jumpCurrentBtn" type="button" onclick="jumpToCurrentSlot()">현재 타임으로 이동</button>
       </div>
-
-      <div class="quick-bar">
-        <input id="quickNickInput" type="text" maxlength="20" placeholder="빠른 채우기 닉네임" />
-        <button id="quickToggleBtn" type="button" onclick="toggleQuickFill()">채우기 모드 켜기</button>
-        <span class="sub" id="quickStatus">모드 꺼짐 (직접 입력)</span>
-      </div>
-
-      <p class="notice">
-        안내: 서버 전송/공유 시트 없이 현재 브라우저에만 기록됩니다. 공용 기기에서는 사용 후 초기화를 권장하며, 비밀번호·실명 등 민감정보는 입력하지 마세요.
-      </p>
     </div>
 
-    <div id="scheduleArea"></div>
+    <div class="tabs">
+      <button id="tabScheduleBtn" class="tab-btn active" type="button" onclick="switchTab('schedule')">스케줄표</button>
+      <button id="tabToolsBtn" class="tab-btn" type="button" onclick="switchTab('tools')">구인글 · 멘트 · 알림</button>
+    </div>
 
-    <div id="mentionSectionsArea"></div>
+    <div id="tabSchedule">
+      <div class="card">
+        <div class="toolbar">
+          <button id="mode48Btn" type="button" onclick="setMode(48)">48시간</button>
+          <button id="mode72Btn" type="button" onclick="setMode(72)">72시간</button>
+          <button id="themeToggleBtn" type="button" onclick="toggleTheme()">다크 모드</button>
+          <label>
+            시작일:
+            <input id="startDateInput" type="date" onchange="onStartDateChange(this.value)" />
+          </label>
+          <label>
+            내 닉네임:
+            <input id="myNickInput" type="text" maxlength="20" placeholder="본인 닉네임" class="input-nick" onchange="onMyNickChange(this.value)" />
+          </label>
+          <button id="dimPastBtn" type="button" onclick="toggleDimPast()">지난 타임 흐림 ON</button>
+          <button id="hidePastBtn" type="button" onclick="toggleHidePast()">지난 타임 숨기기</button>
+          <button class="danger" type="button" onclick="resetAll()">초기화</button>
+        </div>
+
+        <div class="quick-bar">
+          <label>
+            빠른 채우기 닉네임:
+            <input id="quickNickInput" type="text" maxlength="20" placeholder="예: 민수 또는 *외부인" class="input-quick" />
+          </label>
+          <button id="quickToggleBtn" type="button" onclick="toggleQuickFill()">빠른 채우기 OFF</button>
+          <span class="notice notice-inline">※ 닉네임 앞에 <strong>*</strong>를 붙이면 외부구인(빨간 점)으로 표시됩니다.</span>
+        </div>
+      </div>
+
+      <div id="scheduleArea"></div>
+    </div>
+
+    <div id="tabTools" class="hidden">
+      <div class="card">
+        <div class="day-header">
+          <span>구인글 자동 생성</span>
+          <div class="day-actions">
+            <button type="button" onclick="copyRecruitPost()">구인글 복사</button>
+          </div>
+        </div>
+        <div class="row-inline">
+          <label>
+            대상 일차:
+            <select id="recruitDaySelect" onchange="onRecruitDayChange(this.value)"></select>
+          </label>
+          <label>
+            막판출 시간:
+            <input id="makpanInput" type="text" placeholder="예: 57, 58" class="input-makpan" oninput="onMakpanChange(this.value)" />
+          </label>
+          <label>
+            스업(숫자만):
+            <input id="skillUpInput" type="text" placeholder="220" class="input-skillup" oninput="onSkillUpChange(this.value)" />
+          </label>
+        </div>
+        <textarea id="recruitOutput" readonly></textarea>
+        <p class="notice">※ 미참여·외부방으로 인해 비워지는 시간대는 연속 2시간 이상이어도 <strong>-</strong>가 한 번만 표시됩니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="day-header">
+          <span>조건부 복사</span>
+        </div>
+        <div class="row-inline">
+          <label>
+            시작시간:
+            <input id="phraseStartInput" type="text" placeholder="21" class="input-time" oninput="onPhraseTimeInput()" />
+          </label>
+          <label>
+            종료시간:
+            <input id="phraseEndInput" type="text" placeholder="22" class="input-time" oninput="onPhraseTimeInput()" />
+          </label>
+          <label>
+            방번호:
+            <input id="phraseRoomInput" type="text" placeholder="23546" class="input-room" oninput="onPhraseRoomInput()" />
+          </label>
+        </div>
+        <p class="notice notice-phrase">
+          ※ 시작 및 종료시간은 정각 1분30초에 바뀝니다.
+        </p>
+        <div id="phraseList" class="phrase-list"></div>
+        <div class="phrase-add-bar">
+          <input id="newPhraseInput" type="text" maxlength="200" placeholder="새 조건부 멘트 입력 ({시작}, {종료}, {방번호}, {스업} 사용 가능)" onkeydown="if(event.key==='Enter') addCustomPhrase()" />
+          <button type="button" onclick="addCustomPhrase()">추가</button>
+        </div>
+        <p class="notice">※ 기본 3개 멘트는 고정이며, 직접 추가한 멘트만 삭제할 수 있습니다.</p>
+      </div>
+
+      <div class="row-inline mention-room-bar">
+        <label>
+          <input id="includeMentionRoomChk" type="checkbox" onchange="onIncludeMentionRoomChange(this.checked)" />
+          알림에 방번호 포함
+        </label>
+      </div>
+      <div id="mentionSectionsArea"></div>
+      <p class="notice notice-legend">
+        ※ 표시: <span class="legend-current">파란 테두리</span>=진행 중, <span class="legend-target">주황 점선</span>=복사 대상
+      </p>
+    </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = 'willing_scheduler_v1';
+    const STORAGE_KEY = 'willing_scheduler_v6';
     const THEME_KEY = 'willing_theme_mode_v1';
     const MAX_NICK_LEN = 20;
 
-    const PALETTE = [
-      '#fde68a', '#bbf7d0', '#bae6fd', '#ddd6fe', '#fbcfe8', '#fed7aa',
-      '#a7f3d0', '#c7d2fe', '#fecdd3', '#fef08a', '#99f6e4', '#e9d5ff',
-      '#fca5a5', '#86efac', '#7dd3fc', '#f9a8d4', '#fdba74', '#d9f99d',
-      '#a5f3fc', '#f5d0fe', '#cbd5e1', '#fde047', '#6ee7b7', '#93c5fd'
-    ];
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const SLOTS_48 = (() => {
+      const list = [];
+      for (let h = 20; h < 24; h++) list.push({ day: 1, label: `${h}-${h + 1}` });
+      for (let h = 0; h < 24; h++) list.push({ day: 2, label: `${h}-${h + 1}` });
+      for (let h = 0; h < 20; h++) list.push({ day: 3, label: `${h}-${h + 1}` });
+      return list;
+    })();
 
-    const SLOTS_48 = [
-      // 1일차 (4시간)
-      { day: 1, label: '20-21' }, { day: 1, label: '21-22' }, { day: 1, label: '22-23' }, { day: 1, label: '23-24' },
-      // 2일차 (24시간)
-      { day: 2, label: '0-1' }, { day: 2, label: '1-2' }, { day: 2, label: '2-3' }, { day: 2, label: '3-4' },
-      { day: 2, label: '4-5' }, { day: 2, label: '5-6' }, { day: 2, label: '6-7' }, { day: 2, label: '7-8' },
-      { day: 2, label: '8-9' }, { day: 2, label: '9-10' }, { day: 2, label: '10-11' }, { day: 2, label: '11-12' },
-      { day: 2, label: '12-13' }, { day: 2, label: '13-14' }, { day: 2, label: '14-15' }, { day: 2, label: '15-16' },
-      { day: 2, label: '16-17' }, { day: 2, label: '17-18' }, { day: 2, label: '18-19' }, { day: 2, label: '19-20' },
-      { day: 2, label: '20-21' }, { day: 2, label: '21-22' }, { day: 2, label: '22-23' }, { day: 2, label: '23-24' },
-      // 3일차 (20시간) → 총 48시간
-      { day: 3, label: '0-1' }, { day: 3, label: '1-2' }, { day: 3, label: '2-3' }, { day: 3, label: '3-4' },
-      { day: 3, label: '4-5' }, { day: 3, label: '5-6' }, { day: 3, label: '6-7' }, { day: 3, label: '7-8' },
-      { day: 3, label: '8-9' }, { day: 3, label: '9-10' }, { day: 3, label: '10-11' }, { day: 3, label: '11-12' },
-      { day: 3, label: '12-13' }, { day: 3, label: '13-14' }, { day: 3, label: '14-15' }, { day: 3, label: '15-16' },
-      { day: 3, label: '16-17' }, { day: 3, label: '17-18' }, { day: 3, label: '18-19' }, { day: 3, label: '19-20' }
-    ];
+    const SLOTS_72 = (() => {
+      const list = [];
+      for (let h = 20; h < 24; h++) list.push({ day: 1, label: `${h}-${h + 1}` });
+      for (let h = 0; h < 24; h++) list.push({ day: 2, label: `${h}-${h + 1}` });
+      for (let h = 0; h < 24; h++) list.push({ day: 3, label: `${h}-${h + 1}` });
+      for (let h = 0; h < 20; h++) list.push({ day: 4, label: `${h}-${h + 1}` });
+      return list;
+    })();
 
-    const SLOTS_72 = [
-      ...SLOTS_48,
-      // 3일차 (나머지 4시간)
-      { day: 3, label: '20-21' }, { day: 3, label: '21-22' }, { day: 3, label: '22-23' }, { day: 3, label: '23-24' },
-      // 4일차 (20시간) → 총 72시간
-      { day: 4, label: '0-1' }, { day: 4, label: '1-2' }, { day: 4, label: '2-3' }, { day: 4, label: '3-4' },
-      { day: 4, label: '4-5' }, { day: 4, label: '5-6' }, { day: 4, label: '6-7' }, { day: 4, label: '7-8' },
-      { day: 4, label: '8-9' }, { day: 4, label: '9-10' }, { day: 4, label: '10-11' }, { day: 4, label: '11-12' },
-      { day: 4, label: '12-13' }, { day: 4, label: '13-14' }, { day: 4, label: '14-15' }, { day: 4, label: '15-16' },
-      { day: 4, label: '16-17' }, { day: 4, label: '17-18' }, { day: 4, label: '18-19' }, { day: 4, label: '19-20' }
-    ];
-
-    function sanitizeNick(raw) {
-      if (typeof raw !== 'string') return '';
-      return raw.replace(/[\u0000-\u001F\u007F<>]/g, '').trim().slice(0, MAX_NICK_LEN);
+    function safeStorageGet(k) {
+      try { return localStorage.getItem(k); } catch { return null; }
+    }
+    function safeStorageSet(k, v) {
+      try {
+        localStorage.setItem(k, v);
+        return true;
+      } catch (err) {
+        if (err && err.name === 'QuotaExceededError') {
+          showToast('저장소 용량이 가득 차서 일부 설정을 저장하지 못했습니다.');
+        }
+        return false;
+      }
     }
 
-    function isValidDateStr(str) {
-      return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
+    function sanitizeNick(v) {
+      return String(v || '').replace(/[\r\n\t\u0000-\u001f]/g, '').trim().slice(0, MAX_NICK_LEN);
+    }
+
+    const nickColorCache = new Map();
+    const usedColorHues = new Set();
+
+    function getNickColor(nick) {
+      const clean = (nick || '').replace(/^\*/, '').trim().toLowerCase();
+      if (!clean) return '';
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const cacheKey = `${isDark ? 'd' : 'l'}:${clean}`;
+      if (nickColorCache.has(cacheKey)) return nickColorCache.get(cacheKey);
+
+      let hash = 2166136261;
+      for (let i = 0; i < clean.length; i++) {
+        hash ^= clean.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      let hue = (hash >>> 0) % 360;
+      let attempts = 0;
+      while (attempts < 360) {
+        const bucket = Math.floor(hue / 18);
+        const bucketKey = `${isDark ? 'd' : 'l'}:${bucket}`;
+        if (!usedColorHues.has(bucketKey)) {
+          usedColorHues.add(bucketKey);
+          break;
+        }
+        hue = (hue + 47) % 360;
+        attempts++;
+      }
+
+      const color = isDark ? `hsl(${hue}, 46%, 30%)` : `hsl(${hue}, 76%, 86%)`;
+      nickColorCache.set(cacheKey, color);
+      return color;
+    }
+
+    function resetNickColorCache() {
+      nickColorCache.clear();
+      usedColorHues.clear();
+    }
+
+    function normalizeNickForDup(nick) {
+      return (nick || '').replace(/^\*/, '').trim().toLowerCase();
+    }
+
+    function isDuplicateInRow(row, idx, nick) {
+      const target = normalizeNickForDup(nick);
+      if (!target) return false;
+      return row.slots.some((s, i) => i !== idx && normalizeNickForDup(s) === target);
     }
 
     function createDefaultState() {
       return {
-        schemaVersion: 1,
+        schemaVersion: 6,
+        activeTab: 'schedule',
         mode: 48,
-        startDate: '2027-04-18',
+        startDate: '',
         myNick: '',
         quickFillEnabled: false,
+        dimPast: true,
+        hidePast: false,
+        includeMentionRoom: true,
+        recruitDay: 1,
+        makpanMinutes: '57, 58',
+        skillUp: '220',
+        customPhrases: [],
         collapsedSchedule: {},
         collapsedMentions: {},
         rows: {}
       };
     }
 
+    let state = loadState();
+    let toastTimer = null;
+    let phraseTimeManual = false;
+    let lastRealtimeTickKey = '';
+
     function ensureRow(st, key) {
-      if (!st.rows[key]) st.rows[key] = { skip: false, slots: ['', '', '', '', ''], slot1Manual: false };
+      if (!st.rows[key]) {
+        st.rows[key] = {
+          skip: false,
+          externalRoom: false,
+          slots: [st.myNick || '', '', '', '', ''],
+          slot1Manual: false
+        };
+      }
       return st.rows[key];
-    }
-
-    function safeStorageGet(key) {
-      try { return window.localStorage.getItem(key); } catch { return null; }
-    }
-
-    function safeStorageSet(key, val) {
-      try { window.localStorage.setItem(key, val); return true; } catch { return false; }
     }
 
     function loadState() {
       const def = createDefaultState();
-      const raw = safeStorageGet(STORAGE_KEY);
+      const raw =
+        safeStorageGet(STORAGE_KEY) ||
+        safeStorageGet('willing_scheduler_v5') ||
+        safeStorageGet('willing_scheduler_v4') ||
+        safeStorageGet('willing_scheduler_v3') ||
+        safeStorageGet('willing_scheduler_v2') ||
+        safeStorageGet('willing_scheduler_v1');
       if (!raw) return def;
       try {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed.rows !== 'object') return def;
         const st = {
-          schemaVersion: 1,
+          schemaVersion: 6,
+          activeTab: parsed.activeTab === 'tools' ? 'tools' : 'schedule',
           mode: parsed.mode === 72 ? 72 : 48,
-          startDate: isValidDateStr(parsed.startDate) ? parsed.startDate : def.startDate,
+          startDate: isValidDateStr(parsed.startDate) ? parsed.startDate : '',
           myNick: sanitizeNick(parsed.myNick || ''),
           quickFillEnabled: Boolean(parsed.quickFillEnabled),
+          dimPast: parsed.dimPast !== undefined ? Boolean(parsed.dimPast) : true,
+          hidePast: Boolean(parsed.hidePast),
+          includeMentionRoom: parsed.includeMentionRoom !== undefined ? Boolean(parsed.includeMentionRoom) : true,
+          recruitDay: Number(parsed.recruitDay) || 1,
+          makpanMinutes: typeof parsed.makpanMinutes === 'string' ? parsed.makpanMinutes : '57, 58',
+          skillUp: typeof parsed.skillUp === 'string' ? parsed.skillUp.replace(/[^\d]/g, '') : '220',
+          customPhrases: Array.isArray(parsed.customPhrases)
+            ? parsed.customPhrases.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50)
+            : [],
           collapsedSchedule: (parsed.collapsedSchedule && typeof parsed.collapsedSchedule === 'object') ? parsed.collapsedSchedule : {},
           collapsedMentions: (parsed.collapsedMentions && typeof parsed.collapsedMentions === 'object') ? parsed.collapsedMentions : {},
           rows: {}
@@ -361,7 +712,12 @@
           if (!/^[1-4]:\d{1,2}-\d{1,2}$/.test(k) || !v || typeof v !== 'object') continue;
           const slots = Array.isArray(v.slots) ? v.slots.slice(0, 5).map(sanitizeNick) : ['', '', '', '', ''];
           while (slots.length < 5) slots.push('');
-          st.rows[k] = { skip: Boolean(v.skip), slots, slot1Manual: Boolean(v.slot1Manual) };
+          st.rows[k] = {
+            skip: Boolean(v.skip),
+            externalRoom: Boolean(v.externalRoom),
+            slots,
+            slot1Manual: Boolean(v.slot1Manual)
+          };
         }
         return st;
       } catch {
@@ -369,12 +725,12 @@
       }
     }
 
-    let state = loadState();
-    const colorMap = new Map();
-
     function saveState() {
-      if (!safeStorageSet(STORAGE_KEY, JSON.stringify(state))) {
-        showToast('저장 공간이 부족해 일부 기록이 남지 않을 수 있습니다.');
+      try {
+        const serialized = JSON.stringify(state);
+        safeStorageSet(STORAGE_KEY, serialized);
+      } catch {
+        showToast('상태 저장 중 오류가 발생했습니다.');
       }
     }
 
@@ -382,142 +738,375 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function isValidDateStr(s) {
+      return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+    }
+
+    function applyTabUI() {
+      const isTools = state.activeTab === 'tools';
+      document.getElementById('tabSchedule').classList.toggle('hidden', isTools);
+      document.getElementById('tabTools').classList.toggle('hidden', !isTools);
+      document.getElementById('tabScheduleBtn').classList.toggle('active', !isTools);
+      document.getElementById('tabToolsBtn').classList.toggle('active', isTools);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab === 'tools' ? 'tools' : 'schedule';
+      saveState();
+      applyTabUI();
+    }
+
+    function setMode(mode) {
+      state.mode = mode === 72 ? 72 : 48;
+      if (state.mode === 48 && state.recruitDay > 3) state.recruitDay = 1;
+      saveState();
+      render();
     }
 
     function applyTheme(mode) {
-      const isNight = mode === 'night';
-      document.body.classList.toggle('night-mode', isNight);
-      document.getElementById('themeToggleBtn').textContent = isNight ? '☀️ 평소 모드' : '🌙 나이트 모드';
+      const m = mode === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', m);
+      safeStorageSet(THEME_KEY, m);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = m === 'dark' ? '라이트 모드' : '다크 모드';
     }
 
     function toggleTheme() {
-      const next = document.body.classList.contains('night-mode') ? 'light' : 'night';
-      safeStorageSet(THEME_KEY, next);
-      applyTheme(next);
-    }
-
-    function toggleCollapse(type, day) {
-      const target = type === 'schedule' ? state.collapsedSchedule : state.collapsedMentions;
-      target[day] = !target[day];
-      saveState();
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
       render();
     }
 
-    function addDays(dateStr, offset) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + offset));
-      return `${dt.getUTCFullYear()}. ${dt.getUTCMonth() + 1}. ${dt.getUTCDate()}`;
+    function onStartDateChange(val) {
+      if (val && !isValidDateStr(val)) return;
+      state.startDate = val || '';
+      saveState();
+      render();
     }
-
-    function getDayNumber(dateStr, offset) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + offset));
-      return dt.getUTCDate();
-    }
-
-    function rebuildColorMap() {
-      colorMap.clear();
-      let idx = 0;
-      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
-      for (const s of slotsDef) {
-        const row = ensureRow(state, `${s.day}:${s.label}`);
-        if (row.skip) continue;
-        for (let i = 1; i < 5; i++) {
-          const nick = row.slots[i];
-          if (nick && !colorMap.has(nick)) {
-            colorMap.set(nick, PALETTE[idx % PALETTE.length]);
-            idx++;
-          }
-        }
-      }
-    }
-
-    function setMode(mode) { state.mode = mode === 72 ? 72 : 48; saveState(); render(); }
-    function onStartDateChange(val) { if (!isValidDateStr(val)) return; state.startDate = val; saveState(); render(); }
 
     function onMyNickChange(val) {
-      const clean = sanitizeNick(val);
-      state.myNick = clean;
+      const nick = sanitizeNick(val);
+      state.myNick = nick;
       const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
       for (const s of slotsDef) {
         const row = ensureRow(state, `${s.day}:${s.label}`);
-        if (!row.skip && !row.slot1Manual) row.slots[0] = clean;
+        if (!row.slot1Manual) row.slots[0] = nick;
       }
       saveState();
       render();
     }
 
-    function toggleQuickFill() { state.quickFillEnabled = !state.quickFillEnabled; saveState(); render(); }
+    function toggleQuickFill() {
+      state.quickFillEnabled = !state.quickFillEnabled;
+      saveState();
+      render();
+    }
+
+    function toggleDimPast() {
+      state.dimPast = !state.dimPast;
+      saveState();
+      render();
+    }
+
+    function toggleHidePast() {
+      state.hidePast = !state.hidePast;
+      saveState();
+      render();
+    }
+
+    function onIncludeMentionRoomChange(checked) {
+      state.includeMentionRoom = Boolean(checked);
+      saveState();
+      const timingInfo = getSlotTimingInfo();
+      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
+      const days = [...new Set(slotsDef.map((x) => x.day))];
+      renderMentionSections(slotsDef, days, timingInfo);
+    }
 
     function resetAll() {
-      if (!confirm('현재 브라우저에 저장된 스케줄을 모두 지울까요?')) return;
       state = createDefaultState();
       saveState();
       render();
-      showToast('초기화 완료');
+      showToast('모든 스케줄이 초기화되었습니다.');
     }
 
-    function toggleSkip(key, checked) {
-      const row = ensureRow(state, key);
-      row.skip = checked;
-      if (!checked && !row.slot1Manual && state.myNick) row.slots[0] = state.myNick;
+    function onRecruitDayChange(val) {
+      state.recruitDay = Number(val) || 1;
+      saveState();
+      renderRecruitPost();
+    }
+
+    function onMakpanChange(val) {
+      state.makpanMinutes = val;
+      saveState();
+      renderRecruitPost();
+    }
+
+    function onSkillUpChange(val) {
+      state.skillUp = val.replace(/[^\d]/g, '');
+      document.getElementById('skillUpInput').value = state.skillUp;
+      saveState();
+      renderRecruitPost();
+      renderPhraseList();
+    }
+
+    function toggleCollapse(section, day) {
+      const map = section === 'mentions' ? state.collapsedMentions : state.collapsedSchedule;
+      map[day] = !map[day];
       saveState();
       render();
     }
 
-    function handleSlotClick(key, slotIdx, inputEl) {
-      if (!state.quickFillEnabled) return;
-      const row = ensureRow(state, key);
-      if (row.skip) return;
-      const targetNick = sanitizeNick(document.getElementById('quickNickInput').value);
-      if (!targetNick) { showToast('빠른 채우기 닉네임을 먼저 입력하세요.'); return; }
-      if (slotIdx === 0) {
-        row.slots[0] = row.slots[0] === targetNick ? '' : targetNick;
-        row.slot1Manual = true;
-      } else {
-        const existingIdx = row.slots.findIndex((n, i) => i >= 1 && n === targetNick);
-        if (existingIdx !== -1) row.slots[existingIdx] = '';
-        else {
-          const emptyIdx = [1, 2, 3, 4].find((i) => !row.slots[i]);
-          if (emptyIdx === undefined) { showToast('2~5번 칸이 모두 찼습니다.'); return; }
-          row.slots[emptyIdx] = targetNick;
+    function formatRangeDash(label) {
+      const [a, b] = label.split('-');
+      return `${a} - ${b}`;
+    }
+
+    function getDayDate(baseStr, offsetDays) {
+      if (!isValidDateStr(baseStr)) return null;
+      const [y, m, d] = baseStr.split('-').map(Number);
+      return new Date(y, m - 1, d + offsetDays);
+    }
+
+    function getDayNumber(baseStr, offsetDays) {
+      const dt = getDayDate(baseStr, offsetDays);
+      return dt ? String(dt.getDate()) : '';
+    }
+
+    function getDayHeaderKo(baseStr, offsetDays) {
+      const dt = getDayDate(baseStr, offsetDays);
+      return dt ? `${dt.getDate()}일 ${DAY_NAMES[dt.getDay()]}요일` : '날짜 미지정';
+    }
+
+    function getSlotTimingInfo() {
+      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
+      const now = new Date();
+      let currentKey = null;
+      let nextKey = null;
+      let currentSlot = null;
+      let nextSlot = null;
+      const pastKeys = new Set();
+
+      if (!isValidDateStr(state.startDate)) {
+        return { hasDate: false, now, currentKey, nextKey, currentSlot, nextSlot, pastKeys };
+      }
+
+      const [sy, sm, sd] = state.startDate.split('-').map(Number);
+      const baseStart = new Date(sy, sm - 1, sd, 20, 0, 0, 0);
+
+      for (let i = 0; i < slotsDef.length; i++) {
+        const s = slotsDef[i];
+        const key = `${s.day}:${s.label}`;
+        const [startH, endH] = s.label.split('-').map(Number);
+        const startDt = new Date(baseStart.getTime() + i * 3600 * 1000);
+        const endDt = new Date(startDt.getTime() + (endH - startH) * 3600 * 1000);
+
+        if (now >= endDt) {
+          pastKeys.add(key);
+        } else if (now >= startDt && now < endDt) {
+          currentKey = key;
+          currentSlot = { s, key, startDt, endDt };
+        } else if (now < startDt && !nextSlot) {
+          nextKey = key;
+          nextSlot = { s, key, startDt, endDt };
         }
       }
-      inputEl.blur();
+      return { hasDate: true, now, currentKey, nextKey, currentSlot, nextSlot, pastKeys };
+    }
+
+    function jumpToCurrentSlot() {
+      const info = getSlotTimingInfo();
+      if (!info.hasDate) {
+        showToast('시작일을 먼저 선택해 주세요.');
+        return;
+      }
+      const target = info.currentSlot || info.nextSlot;
+      if (!target) {
+        showToast('현재 진행 중이거나 예정된 타임이 없습니다.');
+        return;
+      }
+      state.activeTab = 'schedule';
+      state.collapsedSchedule[target.s.day] = false;
+      saveState();
+      render();
+      requestAnimationFrame(() => {
+        const rowEl = document.querySelector(`tr[data-key="${target.key}"]`);
+        if (rowEl) {
+          rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast(`${target.s.day}일차 ${formatRangeDash(target.s.label)} 타임으로 이동했습니다.`);
+        }
+      });
+    }
+
+    function handleSlotChange(key, idx, val) {
+      const row = ensureRow(state, key);
+      const nick = sanitizeNick(val);
+      if (nick && isDuplicateInRow(row, idx, nick)) {
+        showToast('경고: 같은 시간대에 이미 동일한 닉네임이 있습니다!');
+        row.slots[idx] = '';
+        saveState();
+        render();
+        return;
+      }
+      row.slots[idx] = nick;
+      if (idx === 0) row.slot1Manual = true;
       saveState();
       render();
     }
 
-    function handleSlotChange(key, slotIdx, val) {
-      if (state.quickFillEnabled) return;
+    function handleSlotClick(key, idx, inputEl) {
+      if (!state.quickFillEnabled) return;
+      const qNick = sanitizeNick(document.getElementById('quickNickInput').value);
+      if (!qNick) return;
       const row = ensureRow(state, key);
-      row.slots[slotIdx] = sanitizeNick(val);
-      if (slotIdx === 0) row.slot1Manual = true;
+      if (row.skip) return;
+      if (row.slots[idx] === qNick) {
+        row.slots[idx] = '';
+      } else {
+        if (isDuplicateInRow(row, idx, qNick)) {
+          showToast('경고: 같은 시간대에 이미 동일한 닉네임이 있습니다!');
+          inputEl.blur();
+          return;
+        }
+        row.slots[idx] = qNick;
+      }
+      if (idx === 0) row.slot1Manual = true;
       saveState();
       render();
+      inputEl.blur();
+    }
+
+    function handleToggleSkip(key) {
+      const row = ensureRow(state, key);
+      row.skip = !row.skip;
+      if (row.skip) row.externalRoom = false;
+      saveState();
+      render();
+    }
+
+    function handleToggleExternal(key) {
+      const row = ensureRow(state, key);
+      row.externalRoom = !row.externalRoom;
+      if (row.externalRoom) row.skip = false;
+      saveState();
+      render();
+    }
+
+    function updateCountdownBanner() {
+      const { hasDate, now, currentSlot, nextSlot } = getSlotTimingInfo();
+      const banner = document.getElementById('countdownBanner');
+      const mainEl = document.getElementById('countdownMain');
+      const subEl = document.getElementById('countdownSub');
+      const badgeEl = document.getElementById('countdownBadge');
+
+      banner.classList.remove('warn', 'urgent');
+
+      if (!hasDate) {
+        mainEl.textContent = '시작일을 선택해 주세요.';
+        subEl.textContent = '시작일 미지정 상태 (조건부 복사 시간 자동 계산은 동작)';
+        badgeEl.textContent = '대기 중';
+        return;
+      }
+
+      if (!nextSlot) {
+        mainEl.textContent = '예정된 다음 타임이 없습니다.';
+        subEl.textContent = currentSlot ? `현재 ${formatRangeDash(currentSlot.s.label)} 진행 중` : '스케줄 종료 또는 시작 전';
+        badgeEl.textContent = '완료';
+        return;
+      }
+
+      const diffMs = nextSlot.startDt - now;
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      const mmss = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const startHourStr = String(nextSlot.startDt.getHours()).padStart(2, '0') + ':00';
+
+      mainEl.textContent = `다음 타임(${startHourStr}) 시작까지 ${mmss} 남음`;
+
+      if (currentSlot) {
+        const remEndSec = Math.max(0, Math.floor((currentSlot.endDt - now) / 1000));
+        const endMm = Math.floor(remEndSec / 60);
+        const endSs = remEndSec % 60;
+        subEl.textContent = `진행 중: ${formatRangeDash(currentSlot.s.label)} (종료까지 ${String(endMm).padStart(2, '0')}:${String(endSs).padStart(2, '0')})`;
+      } else {
+        subEl.textContent = `슬롯: ${nextSlot.s.day}일차 ${formatRangeDash(nextSlot.s.label)}`;
+      }
+
+      if (mins <= 5) {
+        banner.classList.add('urgent');
+        badgeEl.textContent = '5분 이하 · 임박';
+      } else if (mins <= 10) {
+        banner.classList.add('warn');
+        badgeEl.textContent = '10분 이하 · 준비';
+      } else {
+        badgeEl.textContent = '여유';
+      }
+    }
+
+    function tickRealtimeStatus() {
+      updateCountdownBanner();
+      const now = new Date();
+      const { start, end } = computeAutoPhraseRange(now);
+      const timingInfo = getSlotTimingInfo();
+      const tickKey = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds() >= 31 ? 1 : 0}:${timingInfo.hasDate ? 1 : 0}:${timingInfo.currentKey || ''}:${timingInfo.nextKey || ''}:${start}-${end}`;
+      if (tickKey !== lastRealtimeTickKey) {
+        lastRealtimeTickKey = tickKey;
+        const startEl = document.getElementById('phraseStartInput');
+        const endEl = document.getElementById('phraseEndInput');
+        if (startEl && endEl && !phraseTimeManual) {
+          startEl.value = String(start);
+          endEl.value = String(end);
+        }
+        renderPhraseList();
+        const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
+        const days = [...new Set(slotsDef.map((x) => x.day))];
+        renderMentionSections(slotsDef, days, timingInfo);
+        document.querySelectorAll('#scheduleArea tr[data-key]').forEach((tr) => {
+          const key = tr.dataset.key;
+          tr.classList.remove('current-row', 'next-row', 'past-row', 'no-dim-past', 'hidden-past');
+          if (!timingInfo.hasDate) return;
+          if (timingInfo.currentKey === key) tr.classList.add('current-row');
+          else if (timingInfo.nextKey === key) tr.classList.add('next-row');
+          else if (timingInfo.pastKeys.has(key)) {
+            tr.classList.add('past-row');
+            if (!state.dimPast) tr.classList.add('no-dim-past');
+            if (state.hidePast) tr.classList.add('hidden-past');
+          }
+        });
+      }
     }
 
     function render() {
-      rebuildColorMap();
+      resetNickColorCache();
+      applyTabUI();
+      const timingInfo = getSlotTimingInfo();
+      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
+      const days = [...new Set(slotsDef.map((x) => x.day))];
+
       document.getElementById('mode48Btn').classList.toggle('active-mode', state.mode === 48);
       document.getElementById('mode72Btn').classList.toggle('active-mode', state.mode === 72);
       document.getElementById('startDateInput').value = state.startDate;
       document.getElementById('myNickInput').value = state.myNick;
 
-      const qBtn = document.getElementById('quickToggleBtn');
-      const qStatus = document.getElementById('quickStatus');
-      qBtn.textContent = state.quickFillEnabled ? '채우기 모드 끄기' : '채우기 모드 켜기';
-      qBtn.classList.toggle('active-mode', state.quickFillEnabled);
-      qStatus.textContent = state.quickFillEnabled
-        ? '모드 켜짐 (자판 비활성 · 칸을 터치해 채우기/해제)'
-        : '모드 꺼짐 (직접 입력)';
+      const dimPastBtn = document.getElementById('dimPastBtn');
+      dimPastBtn.classList.toggle('active-mode', state.dimPast);
+      dimPastBtn.textContent = state.dimPast ? '지난 타임 흐림 ON' : '지난 타임 흐림 OFF';
 
-      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
-      const days = state.mode === 72 ? [1, 2, 3, 4] : [1, 2, 3];
-      const scheduleArea = document.getElementById('scheduleArea');
-      scheduleArea.textContent = '';
+      const hidePastBtn = document.getElementById('hidePastBtn');
+      hidePastBtn.classList.toggle('active-mode', state.hidePast);
+      hidePastBtn.textContent = state.hidePast ? '지난 타임 보이기' : '지난 타임 숨기기';
+
+      const qBtn = document.getElementById('quickToggleBtn');
+      qBtn.classList.toggle('active-mode', state.quickFillEnabled);
+      qBtn.textContent = state.quickFillEnabled ? '빠른 채우기 ON' : '빠른 채우기 OFF';
+
+      const area = document.getElementById('scheduleArea');
+      area.textContent = '';
 
       for (const day of days) {
         const isCollapsed = Boolean(state.collapsedSchedule[day]);
@@ -526,128 +1115,390 @@
 
         const hdr = document.createElement('div');
         hdr.className = 'day-header';
-
         const title = document.createElement('span');
-        title.textContent = `${day}일차 (${addDays(state.startDate, day - 1)})`;
-
-        const actions = document.createElement('div');
-        actions.className = 'day-actions';
+        title.textContent = `${day}일차 (${getDayHeaderKo(state.startDate, day - 1)})`;
 
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'btn-collapse';
         toggleBtn.textContent = isCollapsed ? '펼치기 ▼' : '접기 ▲';
         toggleBtn.addEventListener('click', () => toggleCollapse('schedule', day));
-        actions.appendChild(toggleBtn);
 
-        hdr.append(title, actions);
+        hdr.append(title, toggleBtn);
         card.appendChild(hdr);
 
         const bodyWrap = document.createElement('div');
         bodyWrap.className = 'card-body' + (isCollapsed ? ' collapsed' : '');
 
+        const tableWrap = document.createElement('div');
+        tableWrap.className = 'table-wrap';
+
         const table = document.createElement('table');
-        const thead = document.createElement('thead');
-        const hRow = document.createElement('tr');
-        for (const [text, cls] of [
-          ['시간', 'col-time'], ['미참여', 'col-skip'], ['인원', 'col-cnt'],
-          ['1(본인)', 'col-slot'], ['2', 'col-slot'], ['3', 'col-slot'], ['4', 'col-slot'], ['5', 'col-slot']
-        ]) {
-          const th = document.createElement('th');
-          th.className = cls;
-          th.textContent = text;
-          hRow.appendChild(th);
-        }
-        thead.appendChild(hRow);
-        table.appendChild(thead);
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th class="col-time">시간</th>
+              <th class="col-chk">미참</th>
+              <th class="col-chk">외부</th>
+              <th class="col-cnt">인원</th>
+              <th class="col-slot">1번</th>
+              <th class="col-slot">2번</th>
+              <th class="col-slot">3번</th>
+              <th class="col-slot">4번</th>
+              <th class="col-slot">5번</th>
+            </tr>
+          </thead>
+        `;
 
         const tbody = document.createElement('tbody');
         for (const s of slotsDef.filter((x) => x.day === day)) {
           const key = `${s.day}:${s.label}`;
           const row = ensureRow(state, key);
-          const filledCount = row.skip ? 0 : row.slots.filter(Boolean).length;
+          const filledCount = row.slots.filter(Boolean).length;
 
           const tr = document.createElement('tr');
+          tr.dataset.key = key;
           if (row.skip) tr.classList.add('disabled-row');
+          else if (row.externalRoom) tr.classList.add('external-row');
           else if (filledCount >= 5) tr.classList.add('closed-row');
           else if (filledCount >= 2) tr.classList.add(`cnt-${filledCount}`);
 
+          if (timingInfo.hasDate) {
+            if (timingInfo.currentKey === key) tr.classList.add('current-row');
+            else if (timingInfo.nextKey === key) tr.classList.add('next-row');
+            else if (timingInfo.pastKeys.has(key)) {
+              tr.classList.add('past-row');
+              if (!state.dimPast) tr.classList.add('no-dim-past');
+              if (state.hidePast) tr.classList.add('hidden-past');
+            }
+          }
+
           const tdTime = document.createElement('td');
           tdTime.className = 'col-time';
-          tdTime.textContent = s.label;
+          tdTime.textContent = formatRangeDash(s.label);
           tr.appendChild(tdTime);
 
           const tdSkip = document.createElement('td');
-          tdSkip.className = 'col-skip';
-          const chk = document.createElement('input');
-          chk.type = 'checkbox';
-          chk.checked = row.skip;
-          chk.setAttribute('aria-label', `${key} 미참여`);
-          chk.addEventListener('change', () => toggleSkip(key, chk.checked));
-          tdSkip.appendChild(chk);
+          const chkSkip = document.createElement('input');
+          chkSkip.type = 'checkbox';
+          chkSkip.checked = row.skip;
+          chkSkip.addEventListener('change', () => handleToggleSkip(key));
+          tdSkip.appendChild(chkSkip);
           tr.appendChild(tdSkip);
+
+          const tdExt = document.createElement('td');
+          const chkExt = document.createElement('input');
+          chkExt.type = 'checkbox';
+          chkExt.checked = row.externalRoom;
+          chkExt.addEventListener('change', () => handleToggleExternal(key));
+          tdExt.appendChild(chkExt);
+          tr.appendChild(tdExt);
 
           const tdCnt = document.createElement('td');
           tdCnt.className = 'col-cnt';
-          tdCnt.textContent = row.skip ? '-' : (filledCount >= 5 ? '마감' : String(filledCount));
+          tdCnt.textContent = row.skip ? '미참' : row.externalRoom ? '외부' : (filledCount >= 5 ? '마감' : `${filledCount}/5`);
           tr.appendChild(tdCnt);
 
-          for (let i = 0; i < 5; i++) {
-            const td = document.createElement('td');
-            td.className = 'col-slot';
+          if (row.externalRoom) {
+            const tdHost = document.createElement('td');
+            tdHost.colSpan = 5;
             const inp = document.createElement('input');
             inp.type = 'text';
-            inp.maxLength = MAX_NICK_LEN;
             inp.className = 'slot-input';
-            inp.value = row.slots[i];
-            inp.disabled = row.skip;
-            inp.readOnly = state.quickFillEnabled;
-
-            if (!row.skip && i === 0 && row.slots[i]) {
-              inp.classList.add('slot-mine');
-            } else if (!row.skip && i >= 1 && row.slots[i] && colorMap.has(row.slots[i])) {
-              inp.style.backgroundColor = colorMap.get(row.slots[i]);
-              inp.classList.add('has-color');
-            }
-
-            inp.addEventListener('mousedown', (e) => {
-              if (state.quickFillEnabled) {
-                e.preventDefault();
-                handleSlotClick(key, i, inp);
+            inp.placeholder = '외부방 방장 이름';
+            inp.value = row.slots[0];
+            inp.addEventListener('change', () => handleSlotChange(key, 0, inp.value));
+            tdHost.appendChild(inp);
+            tr.appendChild(tdHost);
+          } else {
+            for (let i = 0; i < 5; i++) {
+              const td = document.createElement('td');
+              td.className = 'col-slot';
+              const nickVal = row.slots[i];
+              if (!row.skip && nickVal) {
+                td.style.backgroundColor = i === 0 ? 'var(--card)' : getNickColor(nickVal);
               }
-            });
-            inp.addEventListener('change', () => handleSlotChange(key, i, inp.value));
-            td.appendChild(inp);
-            tr.appendChild(td);
+              const inp = document.createElement('input');
+              inp.type = 'text';
+              inp.className = 'slot-input';
+              inp.value = nickVal;
+              inp.disabled = row.skip;
+              inp.addEventListener('click', () => handleSlotClick(key, i, inp));
+              inp.addEventListener('change', () => handleSlotChange(key, i, inp.value));
+              td.appendChild(inp);
+
+              if (!row.skip && nickVal && nickVal.startsWith('*')) {
+                const dot = document.createElement('span');
+                dot.className = 'ext-dot';
+                dot.title = '외부구인';
+                td.appendChild(dot);
+              }
+              tr.appendChild(td);
+            }
           }
           tbody.appendChild(tr);
         }
 
         table.appendChild(tbody);
-        bodyWrap.appendChild(table);
+        tableWrap.appendChild(table);
+        bodyWrap.appendChild(tableWrap);
         card.appendChild(bodyWrap);
-        scheduleArea.appendChild(card);
+        area.appendChild(card);
       }
 
-      renderMentionSections(slotsDef, days);
+      const daySelect = document.getElementById('recruitDaySelect');
+      daySelect.textContent = '';
+      for (const day of days) {
+        const opt = document.createElement('option');
+        opt.value = day;
+        opt.textContent = `${day}일차 (${getDayHeaderKo(state.startDate, day - 1)})`;
+        if (day === state.recruitDay) opt.selected = true;
+        daySelect.appendChild(opt);
+      }
+
+      document.getElementById('makpanInput').value = state.makpanMinutes;
+      document.getElementById('skillUpInput').value = state.skillUp;
+
+      const incRoomChk = document.getElementById('includeMentionRoomChk');
+      if (incRoomChk) incRoomChk.checked = state.includeMentionRoom !== false;
+
+      syncPhraseTimeFromSchedule(false);
+      renderRecruitPost();
+      renderPhraseList();
+      renderMentionSections(slotsDef, days, timingInfo);
+      updateCountdownBanner();
     }
 
-    function buildDayMentionLines(slotsDef, day) {
-      const lines = [];
+    function onPhraseTimeInput() {
+      phraseTimeManual = true;
+      renderPhraseList();
+    }
+
+    function onPhraseRoomInput() {
+      renderPhraseList();
+      const timingInfo = getSlotTimingInfo();
+      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
+      const days = [...new Set(slotsDef.map((x) => x.day))];
+      renderMentionSections(slotsDef, days, timingInfo);
+    }
+
+    function computeAutoPhraseRange(now) {
+      const hour = now.getHours();
+      const minute = now.getMinutes();
+      const sec = now.getSeconds();
+      const afterThreshold = minute > 1 || (minute === 1 && sec >= 31);
+      if (!afterThreshold) {
+        const start = (hour + 23) % 24;
+        const end = hour;
+        return { start, end };
+      }
+      const start = (hour + 1) % 24;
+      const end = (hour + 2) % 24;
+      return { start, end };
+    }
+
+    function getTargetCopySlotKey(slotsDef, timingInfo) {
+      const { hasDate, currentKey, nextKey } = timingInfo;
+      if (!hasDate) return null;
+      return nextKey || currentKey || null;
+    }
+
+    function syncPhraseTimeFromSchedule(force) {
+      const startEl = document.getElementById('phraseStartInput');
+      const endEl = document.getElementById('phraseEndInput');
+      if (!startEl || !endEl) return;
+      if (!force && phraseTimeManual) return;
+
+      const { now } = getSlotTimingInfo();
+      const { start, end } = computeAutoPhraseRange(now);
+      startEl.value = String(start);
+      endEl.value = String(end);
+
+      if (force) {
+        phraseTimeManual = false;
+        renderPhraseList();
+        showToast(`예정 시간(${start}-${end}시)으로 맞췄습니다.`);
+      }
+    }
+
+    function renderRecruitPost() {
+      const slotsDef = state.mode === 72 ? SLOTS_72 : SLOTS_48;
+      const day = state.recruitDay;
+      const headerDate = getDayHeaderKo(state.startDate, day - 1);
+      const skillUpNum = (state.skillUp || '').replace(/[^\d]/g, '') || '220';
+      const lines = [`[${headerDate}] ${skillUpNum}이상 엔비런 구합니다`];
+
+      let timeIdx = 1;
+      let hasGap = false;
+      let emittedAny = false;
+
+      for (const s of slotsDef.filter((x) => x.day === day)) {
+        const row = ensureRow(state, `${s.day}:${s.label}`);
+        if (row.skip || row.externalRoom) {
+          if (emittedAny) hasGap = true;
+          continue;
+        }
+        const filled = row.slots.filter(Boolean).length;
+        if (filled >= 5) continue;
+
+        if (hasGap) {
+          lines.push('-');
+          hasGap = false;
+        }
+        lines.push(`[${timeIdx}타임] ${formatRangeDash(s.label)} (${filled}/5)`);
+        timeIdx++;
+        emittedAny = true;
+      }
+
+      const makpan = (state.makpanMinutes || '').trim();
+      if (makpan) lines.push(`막판출 ${makpan}분`);
+      lines.push('이지, 피버 후 폭사 가능');
+      lines.push('카카오프렌즈닉네임은 변경 부탁드립니다.');
+      lines.push('불참 시 대타 직접구인 해주세요');
+
+      document.getElementById('recruitOutput').value = lines.join('\n');
+    }
+
+    function copyRecruitPost() {
+      copyText(document.getElementById('recruitOutput').value);
+    }
+
+    function formatPhraseTemplate(tpl, st, ed, room, su) {
+      return String(tpl || '')
+        .replaceAll('{시작}', st)
+        .replaceAll('{종료}', ed)
+        .replaceAll('{방번호}', room)
+        .replaceAll('{스업}', su);
+    }
+
+    function addCustomPhrase() {
+      const inp = document.getElementById('newPhraseInput');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) {
+        showToast('추가할 멘트를 입력해 주세요.');
+        return;
+      }
+      if (!Array.isArray(state.customPhrases)) state.customPhrases = [];
+      state.customPhrases.push(val.slice(0, 200));
+      inp.value = '';
+      saveState();
+      renderPhraseList();
+      showToast('조건부 멘트가 추가되었습니다.');
+    }
+
+    function removeCustomPhrase(idx) {
+      if (!Array.isArray(state.customPhrases)) return;
+      if (idx < 0 || idx >= state.customPhrases.length) return;
+      state.customPhrases.splice(idx, 1);
+      saveState();
+      renderPhraseList();
+      showToast('조건부 멘트가 삭제되었습니다.');
+    }
+
+    function renderPhraseList() {
+      const st = (document.getElementById('phraseStartInput').value || '21').trim();
+      const ed = (document.getElementById('phraseEndInput').value || '22').trim();
+      const room = (document.getElementById('phraseRoomInput').value || '23546').trim();
+      const su = (state.skillUp || '220').replace(/[^\d]/g, '') || '220';
+
+      const defaultPhrases = [
+        `스업 ${su}^ ${st}-${ed}시 대타 구합니다.`,
+        `막판출 했습니다. 방번호 <${room}>\n불, 악곡, 설정 미리 확인하시고,\n인원 확인을 위해 체크 표시 부탁드립니다.`,
+        `막판출 끝났습니다! <${room}>`
+      ];
+
+      const customList = Array.isArray(state.customPhrases) ? state.customPhrases : [];
+      const listEl = document.getElementById('phraseList');
+      listEl.textContent = '';
+
+      for (const text of defaultPhrases) {
+        const div = document.createElement('div');
+        div.className = 'phrase-item';
+
+        const span = document.createElement('span');
+        span.className = 'phrase-text phrase-text-pre';
+        span.textContent = text;
+
+        const btns = document.createElement('div');
+        btns.className = 'phrase-btns';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '복사';
+        btn.addEventListener('click', () => copyText(text));
+
+        btns.appendChild(btn);
+        div.append(span, btns);
+        listEl.appendChild(div);
+      }
+
+      customList.forEach((tpl, idx) => {
+        const resolved = formatPhraseTemplate(tpl, st, ed, room, su);
+        const div = document.createElement('div');
+        div.className = 'phrase-item';
+
+        const span = document.createElement('span');
+        span.className = 'phrase-text phrase-text-pre';
+        span.textContent = resolved;
+
+        const btns = document.createElement('div');
+        btns.className = 'phrase-btns';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = '복사';
+        copyBtn.addEventListener('click', () => copyText(resolved));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'danger';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => removeCustomPhrase(idx));
+
+        btns.append(copyBtn, delBtn);
+        div.append(span, btns);
+        listEl.appendChild(div);
+      });
+    }
+
+    function buildDayMentionItems(slotsDef, day) {
+      const items = [];
       const dayNum = getDayNumber(state.startDate, day - 1);
+      const dayPrefix = dayNum ? `${dayNum}일 ` : '';
+      const includeRoom = state.includeMentionRoom !== false;
+      const roomRaw = includeRoom
+        ? (document.getElementById('phraseRoomInput')?.value || '').replace(/[^\d]/g, '').trim()
+        : '';
+      const roomSuffix = roomRaw ? ` <${roomRaw}>` : '';
       for (const s of slotsDef) {
         if (s.day !== day) continue;
-        const row = ensureRow(state, `${s.day}:${s.label}`);
-        if (row.skip) continue;
-        const guests = row.slots.slice(1).filter(Boolean).map((n) => `@${n}`);
-        lines.push(`${dayNum}일 ${s.label}${guests.length ? ' ' + guests.join(' ') : ''}`);
+        const key = `${s.day}:${s.label}`;
+        const row = ensureRow(state, key);
+        if (row.skip || row.externalRoom) continue;
+        const rawGuests = row.slots.slice(1).filter(Boolean);
+        const prefix = `${dayPrefix}${formatRangeDash(s.label)}`;
+        const allMentions = rawGuests.map((n) => `@${n}`);
+        const internalGuests = rawGuests.filter((n) => !n.startsWith('*')).map((n) => `@${n}`);
+        const externalGuests = rawGuests.filter((n) => n.startsWith('*')).map((n) => `@${n.slice(1)}`);
+        const hasExternal = externalGuests.length > 0;
+
+        items.push({
+          key,
+          text: `${prefix}${allMentions.length ? ' ' + allMentions.join(' ') : ''}${roomSuffix}`,
+          internalText: `${prefix}${internalGuests.length ? ' ' + internalGuests.join(' ') : ''}${roomSuffix}`,
+          externalText: `${prefix}${externalGuests.length ? ' ' + externalGuests.join(' ') : ''}${roomSuffix}`,
+          hasExternal
+        });
       }
-      return lines;
+      return items;
     }
 
-    function renderMentionSections(slotsDef, days) {
+    function renderMentionSections(slotsDef, days, timingInfo) {
       const area = document.getElementById('mentionSectionsArea');
       area.textContent = '';
+
+      const targetCopyKey = getTargetCopySlotKey(slotsDef, timingInfo);
 
       for (const day of days) {
         const isCollapsed = Boolean(state.collapsedMentions[day]);
@@ -658,17 +1509,17 @@
         hdr.className = 'day-header';
 
         const title = document.createElement('span');
-        title.textContent = `${day}일차 언급표 (${getDayNumber(state.startDate, day - 1)}일 · 2~5번 기준, 미참여 제외)`;
+        title.textContent = `${day}일차 알림 (${getDayHeaderKo(state.startDate, day - 1)})`;
 
         const actions = document.createElement('div');
         actions.className = 'day-actions';
 
-        const lines = buildDayMentionLines(slotsDef, day);
+        const items = buildDayMentionItems(slotsDef, day);
 
         const copyDayBtn = document.createElement('button');
         copyDayBtn.type = 'button';
         copyDayBtn.textContent = `${day}일차 복사`;
-        copyDayBtn.addEventListener('click', () => copyText(lines.join('\n')));
+        copyDayBtn.addEventListener('click', () => copyText(items.map((x) => x.text).join('\n')));
         actions.appendChild(copyDayBtn);
 
         if (day === days[days.length - 1]) {
@@ -695,20 +1546,72 @@
         const listEl = document.createElement('div');
         listEl.className = 'mention-list';
 
-        for (const text of lines) {
+        for (const item of items) {
           const rowDiv = document.createElement('div');
           rowDiv.className = 'mention-item';
 
+          const hasDate = Boolean(timingInfo?.hasDate);
+          const isPast = hasDate && timingInfo?.pastKeys?.has(item.key);
+          const isCurrent = hasDate && timingInfo?.currentKey === item.key;
+          const isTargetCopy = targetCopyKey === item.key;
+
+          if (isCurrent) rowDiv.classList.add('current-mention');
+          else if (isTargetCopy) rowDiv.classList.add('next-copy-mention');
+          else if (isPast) {
+            rowDiv.classList.add('past-mention');
+            if (!state.dimPast) rowDiv.classList.add('no-dim-past');
+            if (state.hidePast) rowDiv.classList.add('hidden-past');
+          }
+
           const span = document.createElement('span');
           span.className = 'mention-text';
-          span.textContent = text;
 
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = '복사';
-          btn.addEventListener('click', () => copyText(text));
+          if (isCurrent) {
+            const badge = document.createElement('span');
+            badge.className = 'copy-badge current';
+            badge.textContent = '진행 중';
+            span.appendChild(badge);
+          }
+          if (isTargetCopy) {
+            const badge = document.createElement('span');
+            badge.className = 'copy-badge';
+            badge.textContent = '복사 대상';
+            span.appendChild(badge);
+          }
 
-          rowDiv.append(span, btn);
+          span.appendChild(document.createTextNode(item.text));
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'mention-btns';
+
+          if (item.hasExternal) {
+            const btnAll = document.createElement('button');
+            btnAll.type = 'button';
+            btnAll.textContent = '전체';
+            btnAll.addEventListener('click', () => copyText(item.text));
+
+            const btnInt = document.createElement('button');
+            btnInt.type = 'button';
+            btnInt.className = 'btn-int-copy';
+            btnInt.textContent = '내부';
+            btnInt.addEventListener('click', () => copyText(item.internalText));
+
+            const btnExt = document.createElement('button');
+            btnExt.type = 'button';
+            btnExt.className = 'btn-ext-copy';
+            btnExt.textContent = '외부';
+            btnExt.addEventListener('click', () => copyText(item.externalText));
+
+            btnGroup.append(btnAll, btnInt, btnExt);
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '복사';
+            btn.addEventListener('click', () => copyText(item.text));
+            btnGroup.appendChild(btn);
+          }
+
+          rowDiv.append(span, btnGroup);
           listEl.appendChild(rowDiv);
         }
 
@@ -719,24 +1622,47 @@
     }
 
     async function copyText(text) {
+      const value = String(text || '');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(value);
+          showToast('복사되었습니다.');
+          return;
+        } catch {
+          // 폴백으로 진행
+        }
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
       try {
-        await navigator.clipboard.writeText(text);
-        showToast('복사되었습니다.');
+        const ok = document.execCommand('copy');
+        showToast(ok ? '복사되었습니다.' : '복사 권한을 확인해 주세요.');
       } catch {
         showToast('복사 권한을 확인해 주세요.');
+      } finally {
+        document.body.removeChild(textarea);
       }
     }
 
     function copyAllMentions(slotsDef, days) {
       const allLines = [];
       for (const day of days) {
-        allLines.push(...buildDayMentionLines(slotsDef, day));
+        allLines.push(...buildDayMentionItems(slotsDef, day).map((x) => x.text));
       }
       copyText(allLines.join('\n'));
     }
 
     applyTheme(safeStorageGet(THEME_KEY) || 'light');
     render();
+    tickRealtimeStatus();
+    setInterval(tickRealtimeStatus, 1000);
   </script>
 </body>
 </html>
+```
