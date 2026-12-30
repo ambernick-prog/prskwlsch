@@ -220,7 +220,7 @@
       flex-wrap: wrap;
     }
 
-    /* 스케줄표 */
+    /* 스케줄표 - 가로 스크롤 없이 한눈에 보기 */
     .table-wrap { width: 100%; }
     table {
       width: 100%;
@@ -253,6 +253,7 @@
     tr.cnt-3 td.col-cnt { background: var(--cnt-3); }
     tr.cnt-4 td.col-cnt { background: var(--cnt-4); }
 
+    /* 진행 중 / 다음 / 지난 타임 시각 강조 */
     tr.current-row {
       outline: 2.5px solid #2563eb;
       outline-offset: -2px;
@@ -269,6 +270,7 @@
     tr.past-row.no-dim-past { opacity: 1; }
     tr.past-row.hidden-past { display: none; }
 
+    /* 외부구인('*') 빨간 점 표시용 셀 */
     td.col-slot { position: relative; }
     .ext-dot {
       position: absolute;
@@ -282,7 +284,7 @@
       box-shadow: 0 0 0 1px #ffffff;
     }
 
-    .slot-input {
+    input[type="text"].slot-input {
       width: 100%;
       min-width: 0;
       padding: 4px 3px;
@@ -293,7 +295,7 @@
       background: transparent;
       border-radius: 6px;
     }
-    .slot-input:focus {
+    input[type="text"].slot-input:focus {
       outline: none;
       border-color: var(--primary);
       background: var(--card);
@@ -380,22 +382,9 @@
 
     .phrase-text, .mention-text { word-break: break-all; }
     .notice { font-size: 0.76rem; color: var(--muted); margin-top: 8px; margin-bottom: 0; }
-    .notice-inline { margin: 0; }
-    .notice-phrase { margin-top: 0; margin-bottom: 8px; }
-    .notice-legend { margin-top: -4px; margin-bottom: 12px; }
-    .legend-current { color: #2563eb; font-weight: 700; }
-    .legend-target { color: #d97706; font-weight: 700; }
-    .input-nick { width: 120px; }
-    .input-quick { width: 145px; }
-    .input-makpan { width: 90px; }
-    .input-skillup { width: 72px; }
-    .input-time { width: 60px; }
-    .input-room { width: 85px; }
-    .mention-room-bar { margin-bottom: 8px; }
-    .badge-label { font-weight: 700; }
-    .phrase-text-pre { white-space: pre-line; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
 
+    /* 토스트 메시지 */
     #toast {
       position: fixed;
       bottom: 20px;
@@ -417,7 +406,7 @@
     @media (max-width: 640px) {
       .container { padding: 8px; }
       th, td { font-size: 0.7rem; padding: 3px 1px; }
-      .slot-input { font-size: 0.68rem !important; padding: 3px 1px !important; }
+      input[type="text"].slot-input { font-size: 0.68rem; padding: 3px 1px; }
       .col-time { width: 14%; }
       .col-chk { width: 7%; }
       .col-cnt { width: 9%; }
@@ -427,22 +416,25 @@
 </head>
 <body>
   <div class="container">
+    <!-- 1. 상단 고정 카운트다운 배너 -->
     <div id="countdownBanner" class="countdown-banner" aria-live="polite">
       <div>
         <div id="countdownMain" class="countdown-main">다음 타임 계산 중...</div>
         <div id="countdownSub" class="countdown-sub">현재 시각 기준 다음 슬롯 및 진행 중 타임 확인</div>
       </div>
       <div class="countdown-actions">
-        <div id="countdownBadge" class="badge-label">대기 중</div>
+        <div id="countdownBadge" class="sub" style="font-weight: 700;">대기 중</div>
         <button id="jumpCurrentBtn" type="button" onclick="jumpToCurrentSlot()">현재 타임으로 이동</button>
       </div>
     </div>
 
+    <!-- 2. 상단 탭 분리 -->
     <div class="tabs">
       <button id="tabScheduleBtn" class="tab-btn active" type="button" onclick="switchTab('schedule')">스케줄표</button>
       <button id="tabToolsBtn" class="tab-btn" type="button" onclick="switchTab('tools')">구인글 · 멘트 · 알림</button>
     </div>
 
+    <!-- 탭 1: 스케줄표 -->
     <div id="tabSchedule">
       <div class="card">
         <div class="toolbar">
@@ -455,7 +447,7 @@
           </label>
           <label>
             내 닉네임:
-            <input id="myNickInput" type="text" maxlength="20" placeholder="본인 닉네임" class="input-nick" onchange="onMyNickChange(this.value)" />
+            <input id="myNickInput" type="text" maxlength="20" placeholder="본인 닉네임" style="width: 120px;" onchange="onMyNickChange(this.value)" />
           </label>
           <button id="dimPastBtn" type="button" onclick="toggleDimPast()">지난 타임 흐림 ON</button>
           <button id="hidePastBtn" type="button" onclick="toggleHidePast()">지난 타임 숨기기</button>
@@ -465,17 +457,19 @@
         <div class="quick-bar">
           <label>
             빠른 채우기 닉네임:
-            <input id="quickNickInput" type="text" maxlength="20" placeholder="예: 민수 또는 *외부인" class="input-quick" />
+            <input id="quickNickInput" type="text" maxlength="20" placeholder="예: 민수 또는 *외부인" style="width: 145px;" />
           </label>
           <button id="quickToggleBtn" type="button" onclick="toggleQuickFill()">빠른 채우기 OFF</button>
-          <span class="notice notice-inline">※ 닉네임 앞에 <strong>*</strong>를 붙이면 외부구인(빨간 점)으로 표시됩니다.</span>
+          <span class="notice" style="margin: 0;">※ 닉네임 앞에 <strong>*</strong>를 붙이면 외부구인(빨간 점)으로 표시됩니다.</span>
         </div>
       </div>
 
       <div id="scheduleArea"></div>
     </div>
 
+    <!-- 탭 2: 구인글 · 멘트 · 알림 -->
     <div id="tabTools" class="hidden">
+      <!-- 구인글 자동 생성 -->
       <div class="card">
         <div class="day-header">
           <span>구인글 자동 생성</span>
@@ -490,17 +484,18 @@
           </label>
           <label>
             막판출 시간:
-            <input id="makpanInput" type="text" placeholder="예: 57, 58" class="input-makpan" oninput="onMakpanChange(this.value)" />
+            <input id="makpanInput" type="text" placeholder="예: 57, 58" style="width: 90px;" oninput="onMakpanChange(this.value)" />
           </label>
           <label>
             스업(숫자만):
-            <input id="skillUpInput" type="text" placeholder="220" class="input-skillup" oninput="onSkillUpChange(this.value)" />
+            <input id="skillUpInput" type="text" placeholder="220" style="width: 72px;" oninput="onSkillUpChange(this.value)" />
           </label>
         </div>
         <textarea id="recruitOutput" readonly></textarea>
         <p class="notice">※ 미참여·외부방으로 인해 비워지는 시간대는 연속 2시간 이상이어도 <strong>-</strong>가 한 번만 표시됩니다.</p>
       </div>
 
+      <!-- 조건부 멘트 복사 -->
       <div class="card">
         <div class="day-header">
           <span>조건부 복사</span>
@@ -508,18 +503,18 @@
         <div class="row-inline">
           <label>
             시작시간:
-            <input id="phraseStartInput" type="text" placeholder="21" class="input-time" oninput="onPhraseTimeInput()" />
+            <input id="phraseStartInput" type="text" placeholder="21" style="width: 60px;" oninput="onPhraseTimeInput()" />
           </label>
           <label>
             종료시간:
-            <input id="phraseEndInput" type="text" placeholder="22" class="input-time" oninput="onPhraseTimeInput()" />
+            <input id="phraseEndInput" type="text" placeholder="22" style="width: 60px;" oninput="onPhraseTimeInput()" />
           </label>
           <label>
             방번호:
-            <input id="phraseRoomInput" type="text" placeholder="23546" class="input-room" oninput="onPhraseRoomInput()" />
+            <input id="phraseRoomInput" type="text" placeholder="23546" style="width: 85px;" oninput="onPhraseRoomInput()" />
           </label>
         </div>
-        <p class="notice notice-phrase">
+        <p class="notice" style="margin-top: 0; margin-bottom: 8px;">
           ※ 시작 및 종료시간은 정각 1분30초에 바뀝니다.
         </p>
         <div id="phraseList" class="phrase-list"></div>
@@ -530,15 +525,16 @@
         <p class="notice">※ 기본 3개 멘트는 고정이며, 직접 추가한 멘트만 삭제할 수 있습니다.</p>
       </div>
 
-      <div class="row-inline mention-room-bar">
+      <!-- 일차별 알림 -->
+      <div class="row-inline" style="margin-bottom: 8px;">
         <label>
           <input id="includeMentionRoomChk" type="checkbox" onchange="onIncludeMentionRoomChange(this.checked)" />
           알림에 방번호 포함
         </label>
       </div>
       <div id="mentionSectionsArea"></div>
-      <p class="notice notice-legend">
-        ※ 표시: <span class="legend-current">파란 테두리</span>=진행 중, <span class="legend-target">주황 점선</span>=복사 대상
+      <p class="notice" style="margin-top: -4px; margin-bottom: 12px;">
+        ※ 표시: <span style="color:#2563eb;font-weight:700;">파란 테두리</span>=진행 중, <span style="color:#d97706;font-weight:700;">주황 점선</span>=복사 대상
       </p>
     </div>
   </div>
@@ -572,58 +568,45 @@
       try { return localStorage.getItem(k); } catch { return null; }
     }
     function safeStorageSet(k, v) {
-      try {
-        localStorage.setItem(k, v);
-        return true;
-      } catch (err) {
-        if (err && err.name === 'QuotaExceededError') {
-          showToast('저장소 용량이 가득 차서 일부 설정을 저장하지 못했습니다.');
-        }
-        return false;
-      }
+      try { localStorage.setItem(k, v); } catch {}
     }
 
     function sanitizeNick(v) {
-      return String(v || '').replace(/[\r\n\t\u0000-\u001f]/g, '').trim().slice(0, MAX_NICK_LEN);
+      return String(v || '').replace(/[\r\n\t]/g, '').trim().slice(0, MAX_NICK_LEN);
     }
 
-    const nickColorCache = new Map();
-    const usedColorHues = new Set();
+    const NICK_PALETTE_LIGHT = [
+      '#fecaca', '#fed7aa', '#fef08a', '#bbf7d0',
+      '#a5f3fc', '#bfdbfe', '#ddd6fe', '#fbcfe8',
+      '#d9f99d', '#fde68a', '#99f6e4', '#c7d2fe',
+      '#f5d0fe', '#fca5a5', '#e2e8f0', '#fed7e2'
+    ];
+    const NICK_PALETTE_DARK = [
+      '#7f1d1d', '#7c2d12', '#713f12', '#14532d',
+      '#164e63', '#1e3a8a', '#4c1d95', '#831843',
+      '#365314', '#78350f', '#134e4a', '#312e81',
+      '#581c87', '#991b1b', '#334155', '#9d174d'
+    ];
+
+    const nickColorMap = new Map();
+    let nextPaletteIdx = 0;
 
     function getNickColor(nick) {
       const clean = (nick || '').replace(/^\*/, '').trim().toLowerCase();
       if (!clean) return '';
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const cacheKey = `${isDark ? 'd' : 'l'}:${clean}`;
-      if (nickColorCache.has(cacheKey)) return nickColorCache.get(cacheKey);
+      const palette = isDark ? NICK_PALETTE_DARK : NICK_PALETTE_LIGHT;
 
-      let hash = 2166136261;
-      for (let i = 0; i < clean.length; i++) {
-        hash ^= clean.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+      if (!nickColorMap.has(clean)) {
+        nickColorMap.set(clean, nextPaletteIdx % palette.length);
+        nextPaletteIdx++;
       }
-
-      let hue = (hash >>> 0) % 360;
-      let attempts = 0;
-      while (attempts < 360) {
-        const bucket = Math.floor(hue / 18);
-        const bucketKey = `${isDark ? 'd' : 'l'}:${bucket}`;
-        if (!usedColorHues.has(bucketKey)) {
-          usedColorHues.add(bucketKey);
-          break;
-        }
-        hue = (hue + 47) % 360;
-        attempts++;
-      }
-
-      const color = isDark ? `hsl(${hue}, 46%, 30%)` : `hsl(${hue}, 76%, 86%)`;
-      nickColorCache.set(cacheKey, color);
-      return color;
+      return palette[nickColorMap.get(clean)];
     }
 
     function resetNickColorCache() {
-      nickColorCache.clear();
-      usedColorHues.clear();
+      nickColorMap.clear();
+      nextPaletteIdx = 0;
     }
 
     function normalizeNickForDup(nick) {
@@ -660,7 +643,6 @@
     let state = loadState();
     let toastTimer = null;
     let phraseTimeManual = false;
-    let lastRealtimeTickKey = '';
 
     function ensureRow(st, key) {
       if (!st.rows[key]) {
@@ -725,12 +707,7 @@
     }
 
     function saveState() {
-      try {
-        const serialized = JSON.stringify(state);
-        safeStorageSet(STORAGE_KEY, serialized);
-      } catch {
-        showToast('상태 저장 중 오류가 발생했습니다.');
-      }
+      safeStorageSet(STORAGE_KEY, JSON.stringify(state));
     }
 
     function showToast(msg) {
@@ -1047,6 +1024,7 @@
       }
     }
 
+    let lastRealtimeTickKey = '';
     function tickRealtimeStatus() {
       updateCountdownBanner();
       const now = new Date();
@@ -1057,7 +1035,7 @@
         lastRealtimeTickKey = tickKey;
         const startEl = document.getElementById('phraseStartInput');
         const endEl = document.getElementById('phraseEndInput');
-        if (startEl && endEl && !phraseTimeManual) {
+        if (startEl && endEl) {
           startEl.value = String(start);
           endEl.value = String(end);
         }
@@ -1215,7 +1193,11 @@
               td.className = 'col-slot';
               const nickVal = row.slots[i];
               if (!row.skip && nickVal) {
-                td.style.backgroundColor = i === 0 ? 'var(--card)' : getNickColor(nickVal);
+                if (i === 0) {
+                  td.style.backgroundColor = 'var(--card)';
+                } else {
+                  td.style.backgroundColor = getNickColor(nickVal);
+                }
               }
               const inp = document.createElement('input');
               inp.type = 'text';
@@ -1416,7 +1398,8 @@
         div.className = 'phrase-item';
 
         const span = document.createElement('span');
-        span.className = 'phrase-text phrase-text-pre';
+        span.className = 'phrase-text';
+        span.style.whiteSpace = 'pre-line';
         span.textContent = text;
 
         const btns = document.createElement('div');
@@ -1438,7 +1421,8 @@
         div.className = 'phrase-item';
 
         const span = document.createElement('span');
-        span.className = 'phrase-text phrase-text-pre';
+        span.className = 'phrase-text';
+        span.style.whiteSpace = 'pre-line';
         span.textContent = resolved;
 
         const btns = document.createElement('div');
@@ -1620,33 +1604,20 @@
       }
     }
 
-    async function copyText(text) {
-      const value = String(text || '');
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try {
-          await navigator.clipboard.writeText(value);
-          showToast('복사되었습니다.');
-          return;
-        } catch {
-          // 폴백으로 진행
-        }
-      }
-
+    function copyText(text) {
       const textarea = document.createElement('textarea');
-      textarea.value = value;
+      textarea.value = text;
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
-      textarea.focus();
       textarea.select();
       try {
-        const ok = document.execCommand('copy');
-        showToast(ok ? '복사되었습니다.' : '복사 권한을 확인해 주세요.');
+        document.execCommand('copy');
+        showToast('복사되었습니다.');
       } catch {
         showToast('복사 권한을 확인해 주세요.');
-      } finally {
-        document.body.removeChild(textarea);
       }
+      document.body.removeChild(textarea);
     }
 
     function copyAllMentions(slotsDef, days) {
